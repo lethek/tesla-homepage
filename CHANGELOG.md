@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - Roles on the Manage users page: an Admin can make any other user an Admin or an ordinary user, and choose the role when adding a user. Nobody can change their own role, and the last Admin can't be demoted or deleted.
@@ -95,7 +97,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Per-tile Plate background colour and padding (0 to 30%) for any icon.
 - Container image published to GHCR for amd64 and arm64 by GitHub Actions.
 
-[Unreleased]: https://github.com/lethek/tesla-homepage/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lethek/tesla-homepage/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lethek/tesla-homepage/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lethek/tesla-homepage/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/lethek/tesla-homepage/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/lethek/tesla-homepage/compare/v0.2.0...v0.2.1
