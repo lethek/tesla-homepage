@@ -76,7 +76,7 @@ func TestUsersPageShowsRolesAndIconButtons(t *testing.T) {
 	for _, want := range []string{
 		`action="/admin/users/` + bob.ID + `/role"`,
 		`aria-label="Delete bob"`,
-		`aria-label="Reset password for bob"`,
+		`aria-label="New password for bob"`,
 		`<option value="user" selected>User</option>`,
 	} {
 		if !strings.Contains(body, want) {
@@ -88,7 +88,7 @@ func TestUsersPageShowsRolesAndIconButtons(t *testing.T) {
 	if strings.Contains(body, "/admin/users/"+adminUser.ID+"/role") || strings.Contains(body, "/admin/users/"+adminUser.ID+"/delete") {
 		t.Error("own row has role or delete controls")
 	}
-	if strings.Contains(body, ">Delete<") {
+	if strings.Contains(body, ">Delete</button>") {
 		t.Error("text Delete button still present")
 	}
 }

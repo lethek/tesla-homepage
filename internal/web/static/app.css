@@ -272,19 +272,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
 .message { color: #6fdc8c; }
 .badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #2a0f1b; color: var(--accent); }
 
-.users { list-style: none; margin: 0 0 20px; padding: 0; }
-.user-row {
-  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px 12px;
-  padding: 8px 0; border-bottom: 1px solid var(--line);
-}
-.user-name { overflow: hidden; text-overflow: ellipsis; }
-.user-actions { display: flex; align-items: center; gap: 4px; min-width: calc(var(--touch) * 2); justify-content: flex-end; }
-.user-actions form { margin: 0; }
-.users .role { margin: 0; }
+.users { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+.users th, .users td { text-align: left; padding: 6px; vertical-align: middle; }
+.users tbody tr + tr td { border-top: 1px solid var(--line); }
+.users .col-role, .users .col-delete { width: 1%; white-space: nowrap; }
+.users .col-delete { text-align: right; }
+.users form { margin: 0; }
 .users select, .card form.inline select { min-height: var(--touch); padding: 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.users select:disabled { opacity: .6; }
 .icon-btn.danger { color: var(--danger); }
-.reset-form { flex-direction: column; width: 260px; gap: 8px; }
-.reset-form input { width: 100%; min-height: var(--touch); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .card form.inline { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
 .card form.inline input { flex: 1; min-width: 140px; }
 
@@ -324,9 +321,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
   .top { grid-template-columns: auto 1fr; }
   .clock { display: none; }
   .brand { align-items: flex-start; }
-  .user-row { grid-template-columns: 1fr auto; }
-  .user-name { grid-column: 1 / -1; font-weight: 600; }
-  .reset-form { right: auto; left: 0; }
+  .users thead { display: none; }
+  .users td { display: block; border: 0; }
+  .users tbody tr { display: block; padding: 8px 0; }
+  .users tbody tr + tr { border-top: 1px solid var(--line); }
+  .users tbody tr + tr td { border-top: 0; }
+  .users .col-role, .users .col-delete { width: auto; text-align: left; }
 }
 
 /* File drop zones (see app.js). The invisible input covers the zone, so it

@@ -7,43 +7,45 @@
   {{template "messages" .}}
   <section class="page-section">
   <h2>Users</h2>
-  {{$me := .User.ID}}
-  <ul class="users">
+  <table class="users">
+    <thead><tr><th>Username</th><th>Role</th><th>Reset password</th><th class="col-delete"><span class="sr-only">Delete</span></th></tr></thead>
+    <tbody>
+    {{$me := .User.ID}}
     {{range .Users}}
-    <li class="user-row">
-      <span class="user-name">{{.Username}}{{if eq .ID $me}} <span class="hint">(you)</span>{{end}}</span>
-      {{if eq .ID $me}}
-      <span class="badge">Admin</span>
-      {{else}}
-      <form method="post" action="/admin/users/{{.ID}}/role" class="role">
-        <select name="role" aria-label="Role for {{.Username}}" onchange="this.form.submit()">
-          <option value="user" {{if not .Admin}}selected{{end}}>User</option>
-          <option value="admin" {{if .Admin}}selected{{end}}>Admin</option>
-        </select>
-        <noscript><button type="submit">Save</button></noscript>
-      </form>
-      {{end}}
-      <div class="user-actions">
-        <details class="reset menu">
-          <summary class="icon-btn" aria-label="Reset password for {{.Username}}" title="Reset password">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <form method="post" action="/admin/users/{{.ID}}/password" class="reset-form menu-items">
-            <input name="password" type="password" minlength="8" placeholder="New password" autocomplete="new-password" required aria-label="New password for {{.Username}}">
-            <button type="submit" class="primary">Reset password</button>
+      <tr>
+        <td>{{.Username}}{{if eq .ID $me}} <span class="hint">(you)</span>{{end}}</td>
+        <td class="col-role">
+          {{if eq .ID $me}}
+          <select disabled aria-label="Role for {{.Username}}" title="You can't change your own role"><option>Admin</option></select>
+          {{else}}
+          <form method="post" action="/admin/users/{{.ID}}/role">
+            <select name="role" aria-label="Role for {{.Username}}" onchange="this.form.submit()">
+              <option value="user" {{if not .Admin}}selected{{end}}>User</option>
+              <option value="admin" {{if .Admin}}selected{{end}}>Admin</option>
+            </select>
+            <noscript><button type="submit">Save</button></noscript>
           </form>
-        </details>
-        {{if ne .ID $me}}
-        <form method="post" action="/admin/users/{{.ID}}/delete" onsubmit="return confirm('Delete this user and their homepage?')">
-          <button type="submit" class="icon-btn danger" aria-label="Delete {{.Username}}" title="Delete user">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
-          </button>
-        </form>
-        {{end}}
-      </div>
-    </li>
+          {{end}}
+        </td>
+        <td>
+          <form method="post" action="/admin/users/{{.ID}}/password" class="inline">
+            <input name="password" type="password" minlength="8" placeholder="New password" autocomplete="new-password" required aria-label="New password for {{.Username}}">
+            <button type="submit">Reset</button>
+          </form>
+        </td>
+        <td class="col-delete">
+          {{if ne .ID $me}}
+          <form method="post" action="/admin/users/{{.ID}}/delete" onsubmit="return confirm('Delete this user and their homepage?')">
+            <button type="submit" class="icon-btn danger" aria-label="Delete {{.Username}}" title="Delete user">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            </button>
+          </form>
+          {{end}}
+        </td>
+      </tr>
     {{end}}
-  </ul>
+    </tbody>
+  </table>
   </section>
 
   <section class="page-section">
