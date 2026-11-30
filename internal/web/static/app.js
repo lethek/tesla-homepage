@@ -41,15 +41,30 @@
 
   // Clock
   var clock = document.querySelector("[data-clock]");
+  var timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  var dateFmt = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+  if (clock) {
+    clock.innerHTML = '<span class="clock-time"><span data-h></span><span class="clock-colon">:</span>' +
+      '<span data-m></span><span class="clock-sec" data-s></span></span><span class="clock-date" data-d></span>';
+  }
   function tick() {
     if (!clock) return;
-    clock.textContent = new Date().toLocaleString(undefined, {
-      weekday: "long", year: "numeric", month: "long", day: "numeric",
-      hour: "numeric", minute: "2-digit", second: "2-digit"
-    });
+    var now = new Date(), t = {};
+    timeFmt.formatToParts(now).forEach(function (p) { t[p.type] = p.value; });
+    clock.querySelector("[data-h]").textContent = t.hour;
+    clock.querySelector("[data-m]").textContent = t.minute;
+    clock.querySelector("[data-s]").textContent = ":" + t.second + (t.dayPeriod ? " " + t.dayPeriod : "");
+    clock.querySelector("[data-d]").textContent = dateFmt.format(now);
   }
   tick();
   setInterval(tick, 1000);
+
+  // Edit mode: show a chosen accent colour at once, before the server replies.
+  document.addEventListener("change", function (e) {
+    if (e.target.name === "accent" && e.target.closest(".settings")) {
+      document.documentElement.dataset.accent = e.target.value;
+    }
+  });
 
   // Close the menu when tapping elsewhere.
   document.addEventListener("click", function (e) {

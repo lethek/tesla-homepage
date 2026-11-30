@@ -156,7 +156,7 @@ The **Manage account** page, in the menu, lets each user:
 
 - Change their password.
 - Sign out their other devices.
-- Export their homepage to a file. It holds the sections, tiles and icon images, but only the saved homepage, not unsaved Edit mode changes.
+- Export their homepage to a file. It holds the title, colour, sections, tiles and icon images, but only the saved homepage, not unsaved Edit mode changes.
 - Import such a file into any account. This replaces that account's homepage and draft.
 - Reset their homepage back to the welcome screen.
 - Delete their account, after entering their password. The Admin can't do this.

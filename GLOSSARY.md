@@ -1,6 +1,6 @@
 # Glossary
 
-**Homepage**: One User's launcher page. It has a title, an Overflow setting and an ordered list of Sections.
+**Homepage**: One User's launcher page. It has a title, an Overflow setting, an Accent and an ordered list of Sections.
 
 **Section**: A titled, ordered group of Tiles on a Homepage.
 
@@ -17,5 +17,7 @@
 **Icon library**: A searchable catalogue of ready-made icons for well-known sites and apps. A User can pick a Tile's icon from it instead of uploading one, giving an image URL, or taking the site's own icon.
 
 **Plate**: An optional background colour, with padding, shown behind a Tile's icon. Logos with transparent backgrounds need one to look like app tiles.
+
+**Accent**: The primary colour of a User's pages, chosen in Edit mode from a short list. Blue is the default. It is part of the Homepage, so it is drafted, published, exported and imported with it.
 
 **Overflow**: A Homepage-wide setting for rows of Tiles wider than the screen. `wrap` continues them on the next line, and `scroll` lets them scroll sideways.

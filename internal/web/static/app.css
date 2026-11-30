@@ -4,7 +4,10 @@
   --muted: #9a9a9a;
   --panel: #161616;
   --line: #2c2c2c;
-  --accent: #e6176f;
+  --accent: #3e6ae1;
+  --on-accent: #fff; /* text on an accent-filled button */
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, #0d0d0d);
+  --accent-faint: color-mix(in srgb, var(--accent) 9%, #0d0d0d);
   --danger: #e5484d;
   --tile: clamp(64px, 8.5vw, 128px);
   --gap: clamp(10px, 1.3vw, 18px);
@@ -12,6 +15,14 @@
   --touch: 48px;
   color-scheme: dark;
 }
+
+/* Accent colours a User can choose (store.Accents). Blue is the default above.
+   The swatches in Edit mode use the same rules, so each colour is defined once. */
+html[data-accent=blue], .swatch[data-accent=blue] { --accent: #3e6ae1; --on-accent: #fff; }
+html[data-accent=pink], .swatch[data-accent=pink] { --accent: #e6176f; --on-accent: #fff; }
+html[data-accent=teal], .swatch[data-accent=teal] { --accent: #14b8a6; --on-accent: #04201c; }
+html[data-accent=amber], .swatch[data-accent=amber] { --accent: #f5a524; --on-accent: #231600; }
+html[data-accent=violet], .swatch[data-accent=violet] { --accent: #8b5cf6; --on-accent: #fff; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -33,7 +44,11 @@ button, input, select { font: inherit; color: inherit; }
   padding: 6px var(--pad);
   min-height: var(--touch);
 }
-.clock { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock { display: flex; flex-direction: column; gap: 2px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.clock-time { font-size: clamp(22px, 2.4vw, 32px); font-weight: 700; letter-spacing: -.01em; }
+.clock-colon { color: var(--accent); }
+.clock-sec { margin-left: .3em; font-size: .5em; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.clock-date { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--muted); }
 .brand {
   display: flex; flex-direction: column; align-items: center;
   text-decoration: none; color: var(--accent);
@@ -119,7 +134,7 @@ a.tile:active .icon { transform: scale(.94); }
   position: sticky; top: 0; z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   padding: 6px var(--pad);
-  background: #1a0d13; border-bottom: 1px solid var(--accent);
+  background: var(--accent-faint); border-bottom: 1px solid var(--accent);
 }
 .editbar form { margin: 0; }
 .editbar .spacer { flex: 1; }
@@ -131,7 +146,7 @@ button, .button {
 }
 .back { text-align: center; margin-top: 40px; }
 a.button { display: inline-flex; align-items: center; text-decoration: none; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button.danger, a.button.danger { color: var(--danger); }
 button:disabled { opacity: .5; }
 input[type=text], input:not([type]), input[type=url], input[type=password], input[type=search] {
@@ -147,8 +162,12 @@ input[type=text], input:not([type]), input[type=url], input[type=password], inpu
   min-height: var(--touch); padding: 0 16px;
   border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
 }
-.toggle label:has(input:checked) { border-color: var(--accent); background: #2a0f1b; }
+.toggle label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .toggle input { accent-color: var(--accent); }
+.colours { flex-wrap: wrap; }
+.swatch { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); flex: none; }
+.logo-bg { fill: var(--accent); }
+.logo-mark { fill: var(--on-accent); }
 
 .editing .section { padding: 8px; border: 1px dashed var(--line); border-radius: 12px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -191,7 +210,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
   min-height: var(--touch); padding: 0 14px;
   border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
 }
-.tabs input:checked + label, .plates > input:checked + label { border-color: var(--accent); background: #2a0f1b; }
+.tabs input:checked + label, .plates > input:checked + label { border-color: var(--accent); background: var(--accent-soft); }
 .tabs input:focus-visible + label, .plates > input:focus-visible + label { outline: 2px solid var(--accent); }
 .swatch { width: 20px; height: 20px; border-radius: 6px; border: 1px solid #555; }
 /* One row: label, slider, value. */
@@ -222,7 +241,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
   width: 48px; height: 48px; object-fit: contain; border-radius: 8px;
   background: repeating-conic-gradient(#5a5a5a 0% 25%, #7a7a7a 0% 50%) 0 0 / 12px 12px;
 }
-.lib-radio:checked + .lib-pick { border-color: var(--accent); background: #2a0f1b; }
+.lib-radio:checked + .lib-pick { border-color: var(--accent); background: var(--accent-soft); }
 .hint { color: var(--muted); font-size: 13px; margin: 0; }
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .htmx-indicator { display: none; color: var(--muted); margin-right: auto; }
@@ -270,7 +289,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
 .credits { padding-left: 20px; margin: 0 0 8px; }
 .error { color: var(--danger); }
 .message { color: #6fdc8c; }
-.badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #2a0f1b; color: var(--accent); }
+.badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
 
 .users { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
 .users th, .users td { text-align: left; padding: 6px; vertical-align: middle; }
@@ -299,7 +318,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   background: none; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
 }
-.lib-card:hover, .lib-card:focus-visible { border-color: var(--accent); background: #1d0b14; }
+.lib-card:hover, .lib-card:focus-visible { border-color: var(--accent); background: var(--accent-faint); }
 .lib-thumb {
   display: grid; place-items: center; width: 64px; height: 64px;
   background: #101010; border-radius: 12px; font-size: 28px; color: var(--muted);

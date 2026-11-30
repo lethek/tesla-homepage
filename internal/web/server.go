@@ -47,6 +47,7 @@ type view struct {
 	Resumed  bool
 	Dirty    bool   // the Draft differs from the published Homepage
 	Rev      string // identifies the Draft's current contents
+	Accent   string // accent colour ID; render fills it in when a page doesn't set it
 	Stale    bool   // a Cancel was refused because the Draft had changed
 	Error    string
 	Message  string
@@ -58,6 +59,7 @@ var pageNames = []string{"home", "edit", "login", "setup", "welcome", "account",
 
 func New(st *store.Store, sessions *auth.Sessions, resolver *icons.Resolver, lib *library.Library) (*Server, error) {
 	funcs := template.FuncMap{
+		"accents": func() []store.Accent { return store.Accents },
 		"initial": func(s string) string {
 			r, _ := utf8.DecodeRuneInString(strings.TrimSpace(s))
 			if r == utf8.RuneError {
@@ -216,6 +218,18 @@ func redirect(w http.ResponseWriter, r *http.Request, path string) {
 }
 
 func (s *Server) render(w http.ResponseWriter, page string, status int, v view) {
+	// Pages that show a Homepage set the accent themselves, from the Homepage
+	// they show. Every other page uses the signed-in User's published accent
+	// and title.
+	if v.Accent == "" {
+		v.Accent = store.DefaultAccent
+		if v.User != nil {
+			if hp, ok, err := s.store.Homepage(v.User.ID); err == nil && ok {
+				v.Accent = hp.AccentID()
+				v.Homepage.Title = hp.Title
+			}
+		}
+	}
 	s.execute(w, page, "base", status, v)
 }
 
@@ -251,7 +265,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request, u store.User) {
 		redirect(w, r, "/welcome")
 		return
 	}
-	s.render(w, "home", http.StatusOK, view{User: &u, Homepage: hp})
+	s.render(w, "home", http.StatusOK, view{User: &u, Homepage: hp, Accent: hp.AccentID()})
 }
 
 func (s *Server) icon(w http.ResponseWriter, r *http.Request, _ store.User) {

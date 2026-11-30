@@ -21,6 +21,13 @@
       <label><input type="radio" name="overflow" value="wrap" {{if eq .Homepage.Overflow "wrap"}}checked{{end}}> Wrap</label>
       <label><input type="radio" name="overflow" value="scroll" {{if eq .Homepage.Overflow "scroll"}}checked{{end}}> Scroll</label>
     </fieldset>
+    <fieldset class="toggle colours">
+      <legend>Colour</legend>
+      {{$accent := .Accent}}
+      {{range accents}}
+      <label><input type="radio" name="accent" value="{{.ID}}" {{if eq $accent .ID}}checked{{end}}><span class="swatch" data-accent="{{.ID}}"></span>{{.Name}}</label>
+      {{end}}
+    </fieldset>
   </form>
 
   <div class="sections" data-sortable-sections>

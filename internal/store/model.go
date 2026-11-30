@@ -52,6 +52,55 @@ type Homepage struct {
 	Title    string    `json:"title"`
 	Overflow Overflow  `json:"overflow"`
 	Sections []Section `json:"sections"`
+	// Accent is the ID of the chosen accent colour, or empty for the default.
+	// Use AccentID to read it.
+	Accent string `json:"accent,omitempty"`
+}
+
+// Accent is a colour a User can choose as their Homepage's primary colour.
+// The colours themselves are defined in the stylesheet, by ID.
+type Accent struct {
+	ID, Name string
+}
+
+// DefaultAccent is the accent a Homepage uses until its User picks another.
+const DefaultAccent = "blue"
+
+// Accents lists the colours a User can choose from, in display order.
+var Accents = []Accent{
+	{"blue", "Blue"},
+	{"pink", "Pink"},
+	{"teal", "Teal"},
+	{"amber", "Amber"},
+	{"violet", "Violet"},
+}
+
+// IsAccent reports whether id names one of Accents.
+func IsAccent(id string) bool {
+	for _, a := range Accents {
+		if a.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// StoredAccent returns what to keep in Homepage.Accent for id: empty for the
+// default or anything unknown, so that a Homepage that hasn't changed colour
+// is never different from one that chose the default.
+func StoredAccent(id string) string {
+	if id == DefaultAccent || !IsAccent(id) {
+		return ""
+	}
+	return id
+}
+
+// AccentID returns the Homepage's accent, falling back to DefaultAccent.
+func (h Homepage) AccentID() string {
+	if IsAccent(h.Accent) {
+		return h.Accent
+	}
+	return DefaultAccent
 }
 
 type User struct {

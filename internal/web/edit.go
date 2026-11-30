@@ -41,7 +41,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request, u store.User) {
 	if !resumed {
 		s.audit(r, "edit mode started")
 	}
-	s.render(w, "edit", http.StatusOK, view{User: &u, Homepage: draft, Editing: true, Resumed: resumed, Stale: r.URL.Query().Get("stale") != "", Dirty: s.draftDiffers(u.ID, draft), Rev: store.Revision(draft)})
+	s.render(w, "edit", http.StatusOK, view{User: &u, Homepage: draft, Editing: true, Accent: draft.AccentID(), Resumed: resumed, Stale: r.URL.Query().Get("stale") != "", Dirty: s.draftDiffers(u.ID, draft), Rev: store.Revision(draft)})
 }
 
 // draftDiffers reports whether the Draft has changes the published Homepage
@@ -93,7 +93,7 @@ func (s *Server) updateDraft(w http.ResponseWriter, r *http.Request, u store.Use
 		s.fail(w, err)
 	default:
 		s.audit(r, event, attrs...)
-		s.fragment(w, "edit", "editor", view{User: &u, Homepage: hp, Editing: true, Dirty: s.draftDiffers(u.ID, hp), Rev: store.Revision(hp)})
+		s.fragment(w, "edit", "editor", view{User: &u, Homepage: hp, Accent: hp.AccentID(), Editing: true, Dirty: s.draftDiffers(u.ID, hp), Rev: store.Revision(hp)})
 	}
 }
 
@@ -107,11 +107,20 @@ func (s *Server) editSettings(w http.ResponseWriter, r *http.Request, u store.Us
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
+	// A request with no accent leaves it alone. One with an unknown accent is refused.
+	accent, setAccent := r.FormValue("accent"), r.Form.Has("accent")
+	if setAccent && !store.IsAccent(accent) {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
 	s.updateDraft(w, r, u, "homepage settings changed", func(hp *store.Homepage) error {
 		hp.Title = title
 		hp.Overflow = overflow
+		if setAccent {
+			hp.Accent = store.StoredAccent(accent)
+		}
 		return nil
-	}, "title", title, "overflow", string(overflow))
+	}, "title", title, "overflow", string(overflow), "accent", accent)
 }
 
 func (s *Server) editOrder(w http.ResponseWriter, r *http.Request, u store.User) {

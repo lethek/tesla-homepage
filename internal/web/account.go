@@ -103,6 +103,8 @@ func (s *Server) exportHomepage(w http.ResponseWriter, r *http.Request, u store.
 		http.NotFound(w, r)
 		return
 	}
+	// The file always names the colour, even when it is the default.
+	hp.Accent = hp.AccentID()
 	out := homepageExport{Format: exportFormat, Version: exportVersion, Homepage: hp, Icons: map[string]string{}}
 	for _, sec := range hp.Sections {
 		for _, t := range sec.Tiles {
@@ -213,6 +215,7 @@ func (s *Server) readExport(data []byte) (hp store.Homepage, skipped int, err er
 	if in.Homepage.Overflow == store.OverflowScroll {
 		hp.Overflow = store.OverflowScroll
 	}
+	hp.Accent = store.StoredAccent(in.Homepage.Accent)
 	saved := map[string]string{} // exported icon name to stored name, "" if unusable
 	total := 0
 	for _, sec := range in.Homepage.Sections {

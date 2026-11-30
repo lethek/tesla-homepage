@@ -7,11 +7,18 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Roles on the Manage users page: an Admin can make any other user an Admin or an ordinary user, and choose the role when adding a user. Nobody can change their own role, and the last Admin can't be demoted or deleted.
+- Accent colour: each user can choose their primary colour (blue, pink, teal, amber or violet) in Edit mode. It applies to all their pages, is published with Done, and is included in homepage exports and imports, even when it is the default.
 
 ### Changed
 
+- The default accent is now blue (#3e6ae1) instead of pink. Choose Pink in Edit mode to keep the old colour.
+- The clock is larger, with the time on top and the date beneath.
 - In the Icon library's edit dialog, Delete is a quiet button at the left of the Cancel and Save row, instead of a full-width button below it.
 - On the Manage users page, each user has a role dropdown, and Delete is a trash icon button.
+
+### Fixed
+
+- A custom homepage title now shows in the header and tab title on every page, not only on the homepage.
 
 ## [1.0.0] - 2026-11-24
 
