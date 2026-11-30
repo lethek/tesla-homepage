@@ -10,7 +10,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
-- The Manage users page is a list with a role dropdown per user. Reset password is a key button that opens the password field, and Delete is a trash icon button.
+- In the Icon library's edit dialog, Delete is a quiet button at the left of the Cancel and Save row, instead of a full-width button below it.
+- On the Manage users page, each user has a role dropdown, and Delete is a trash icon button.
 
 ## [1.0.0] - 2026-11-24
 
