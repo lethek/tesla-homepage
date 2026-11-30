@@ -17,6 +17,7 @@ import (
 var (
 	ErrNotFound       = errors.New("not found")
 	ErrUsernameTaken  = errors.New("username already taken")
+	ErrLastAdmin      = errors.New("there must be at least one Admin")
 	ErrInvalidIconRef = errors.New("invalid icon name")
 )
 
@@ -142,6 +143,35 @@ func (s *Store) SetPassword(id, passwordHash string) (User, error) {
 	return User{}, ErrNotFound
 }
 
+// SetAdmin makes a User an Admin or an ordinary User. It fails with
+// ErrLastAdmin if that would leave no Admin. The check is made under the
+// store's lock, so two Admins demoting each other at once can't both succeed.
+func (s *Store) SetAdmin(id string, admin bool) (User, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	users, err := s.users()
+	if err != nil {
+		return User{}, err
+	}
+	target := -1
+	others := 0
+	for i := range users {
+		if users[i].ID == id {
+			target = i
+		} else if users[i].Admin {
+			others++
+		}
+	}
+	if target < 0 {
+		return User{}, ErrNotFound
+	}
+	if !admin && others == 0 {
+		return User{}, ErrLastAdmin
+	}
+	users[target].Admin = admin
+	return users[target], s.saveUsers(users)
+}
+
 // SignOutEverywhere increments a User's session version, which invalidates
 // all of their existing sessions.
 func (s *Store) SignOutEverywhere(id string) (User, error) {
@@ -170,13 +200,22 @@ func (s *Store) DeleteUser(id string) error {
 		return err
 	}
 	kept := users[:0]
+	otherAdmins, targetAdmin := 0, false
 	for _, u := range users {
-		if u.ID != id {
-			kept = append(kept, u)
+		if u.ID == id {
+			targetAdmin = u.Admin
+			continue
+		}
+		kept = append(kept, u)
+		if u.Admin {
+			otherAdmins++
 		}
 	}
 	if len(kept) == len(users) {
 		return ErrNotFound
+	}
+	if targetAdmin && otherAdmins == 0 {
+		return ErrLastAdmin
 	}
 	if err := s.saveUsers(kept); err != nil {
 		return err

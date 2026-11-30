@@ -161,7 +161,7 @@ The **Manage account** page, in the menu, lets each user:
 - Reset their homepage back to the welcome screen.
 - Delete their account, after entering their password. The Admin can't do this.
 
-The Admin can also reset other users' passwords and delete users from **Manage users**.
+The Admin can also reset other users' passwords, delete users, and make users Admins or ordinary users from **Manage users**. There can be several Admins. Nobody can change their own role, and the last Admin can't be demoted or deleted.
 
 ## Security
 

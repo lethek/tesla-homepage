@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Roles on the Manage users page: an Admin can make any other user an Admin or an ordinary user, and choose the role when adding a user. Nobody can change their own role, and the last Admin can't be demoted or deleted.
+
+### Changed
+
+- The Manage users page is a list with a role dropdown per user. Reset password is a key button that opens the password field, and Delete is a trash icon button.
+
 ## [1.0.0] - 2026-11-24
 
 ### Added

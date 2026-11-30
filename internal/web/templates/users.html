@@ -2,35 +2,48 @@
 <main class="card page">
   <header class="page-head">
     <h1>Manage users</h1>
-    <p class="hint">Reset a password, delete a user, or add a new one.</p>
+    <p class="hint">Change roles, reset passwords, or remove people.</p>
   </header>
   {{template "messages" .}}
   <section class="page-section">
   <h2>Users</h2>
-  <table class="users">
-    <thead><tr><th>Username</th><th>Reset password</th><th></th></tr></thead>
-    <tbody>
-    {{$me := .User.ID}}
+  {{$me := .User.ID}}
+  <ul class="users">
     {{range .Users}}
-      <tr>
-        <td>{{.Username}}{{if .Admin}} <span class="badge">Admin</span>{{end}}</td>
-        <td>
-          <form method="post" action="/admin/users/{{.ID}}/password" class="inline">
+    <li class="user-row">
+      <span class="user-name">{{.Username}}{{if eq .ID $me}} <span class="hint">(you)</span>{{end}}</span>
+      {{if eq .ID $me}}
+      <span class="badge">Admin</span>
+      {{else}}
+      <form method="post" action="/admin/users/{{.ID}}/role" class="role">
+        <select name="role" aria-label="Role for {{.Username}}" onchange="this.form.submit()">
+          <option value="user" {{if not .Admin}}selected{{end}}>User</option>
+          <option value="admin" {{if .Admin}}selected{{end}}>Admin</option>
+        </select>
+        <noscript><button type="submit">Save</button></noscript>
+      </form>
+      {{end}}
+      <div class="user-actions">
+        <details class="reset menu">
+          <summary class="icon-btn" aria-label="Reset password for {{.Username}}" title="Reset password">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <form method="post" action="/admin/users/{{.ID}}/password" class="reset-form menu-items">
             <input name="password" type="password" minlength="8" placeholder="New password" autocomplete="new-password" required aria-label="New password for {{.Username}}">
-            <button type="submit">Reset</button>
+            <button type="submit" class="primary">Reset password</button>
           </form>
-        </td>
-        <td>
-          {{if ne .ID $me}}
-          <form method="post" action="/admin/users/{{.ID}}/delete" onsubmit="return confirm('Delete this user and their homepage?')">
-            <button type="submit" class="danger">Delete</button>
-          </form>
-          {{end}}
-        </td>
-      </tr>
+        </details>
+        {{if ne .ID $me}}
+        <form method="post" action="/admin/users/{{.ID}}/delete" onsubmit="return confirm('Delete this user and their homepage?')">
+          <button type="submit" class="icon-btn danger" aria-label="Delete {{.Username}}" title="Delete user">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+        {{end}}
+      </div>
+    </li>
     {{end}}
-    </tbody>
-  </table>
+  </ul>
   </section>
 
   <section class="page-section">
@@ -38,6 +51,7 @@
   <form method="post" action="/admin/users" class="inline">
     <input name="username" placeholder="Username" maxlength="32" autocapitalize="none" required aria-label="Username">
     <input name="password" type="password" minlength="8" placeholder="Initial password" autocomplete="new-password" required aria-label="Initial password">
+    <select name="role" aria-label="Role"><option value="user" selected>User</option><option value="admin">Admin</option></select>
     <button type="submit" class="primary">Add user</button>
   </form>
   </section>

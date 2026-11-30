@@ -103,7 +103,7 @@ func TestIconCleanup(t *testing.T) {
 	t.Cleanup(func() { iconGrace = old })
 
 	s := open(t)
-	u, _ := s.CreateUser("alice", "h", true, true)
+	u, _ := s.CreateUser("alice", "h", false, true)
 	kept, _ := s.SaveIcon([]byte("kept"), ".png")
 	dropped, _ := s.SaveIcon([]byte("dropped"), ".png")
 

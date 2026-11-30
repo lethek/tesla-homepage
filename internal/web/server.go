@@ -126,6 +126,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /admin/users", s.admin(s.usersPage))
 	mux.Handle("POST /admin/users", s.admin(s.createUser))
 	mux.Handle("POST /admin/users/{id}/password", s.admin(s.resetPassword))
+	mux.Handle("POST /admin/users/{id}/role", s.admin(s.setRole))
 	mux.Handle("POST /admin/users/{id}/delete", s.admin(s.deleteUser))
 	mux.Handle("GET /admin/library", s.admin(s.libraryPage))
 	mux.Handle("POST /admin/library/refresh", s.admin(s.refreshLibrary))
@@ -602,6 +603,7 @@ var adminMessages = map[string]string{
 	"created": "User created.",
 	"reset":   "Password reset. That user has been signed out everywhere.",
 	"deleted": "User deleted.",
+	"role":    "Role changed.",
 }
 
 func (s *Server) renderUsers(w http.ResponseWriter, u store.User, status int, msg, errMsg string) {
@@ -626,7 +628,8 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request, u store.User
 		s.fail(w, err)
 		return
 	}
-	if _, err := s.store.CreateUser(username, hash, false, false); errors.Is(err, store.ErrUsernameTaken) {
+	admin := r.FormValue("role") == "admin"
+	if _, err := s.store.CreateUser(username, hash, admin, false); errors.Is(err, store.ErrUsernameTaken) {
 		s.auditFailed(r, "user create rejected", "target", username, "reason", "username taken")
 		s.renderUsers(w, u, http.StatusUnprocessableEntity, "", "That username is already taken.")
 		return
@@ -634,7 +637,7 @@ func (s *Server) createUser(w http.ResponseWriter, r *http.Request, u store.User
 		s.fail(w, err)
 		return
 	}
-	s.audit(r, "user created", "target", username)
+	s.audit(r, "user created", "target", username, "admin", admin)
 	redirect(w, r, "/admin/users?done=created")
 }
 
@@ -666,6 +669,36 @@ func (s *Server) resetPassword(w http.ResponseWriter, r *http.Request, u store.U
 	redirect(w, r, "/admin/users?done=reset")
 }
 
+func (s *Server) setRole(w http.ResponseWriter, r *http.Request, u store.User) {
+	id := r.PathValue("id")
+	role := r.FormValue("role")
+	if role != "admin" && role != "user" {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+	if id == u.ID {
+		s.auditFailed(r, "role change rejected", "target", u.Username, "reason", "own account")
+		s.renderUsers(w, u, http.StatusUnprocessableEntity, "", "You can't change your own role.")
+		return
+	}
+	updated, err := s.store.SetAdmin(id, role == "admin")
+	if errors.Is(err, store.ErrNotFound) {
+		http.NotFound(w, r)
+		return
+	}
+	if errors.Is(err, store.ErrLastAdmin) {
+		s.auditFailed(r, "role change rejected", "target_id", id, "reason", "last admin")
+		s.renderUsers(w, u, http.StatusUnprocessableEntity, "", "There must be at least one Admin.")
+		return
+	}
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	s.audit(r, "role changed", "target", updated.Username, "admin", updated.Admin)
+	redirect(w, r, "/admin/users?done=role")
+}
+
 func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request, u store.User) {
 	id := r.PathValue("id")
 	if id == u.ID {
@@ -679,6 +712,10 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request, u store.User
 	}
 	if err := s.store.DeleteUser(id); errors.Is(err, store.ErrNotFound) {
 		http.NotFound(w, r)
+		return
+	} else if errors.Is(err, store.ErrLastAdmin) {
+		s.auditFailed(r, "user delete rejected", "target", target, "reason", "last admin")
+		s.renderUsers(w, u, http.StatusUnprocessableEntity, "", "You can't delete the last Admin.")
 		return
 	} else if err != nil {
 		s.fail(w, err)

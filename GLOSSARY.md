@@ -8,7 +8,7 @@
 
 **User**: An account that signs in and owns exactly one Homepage.
 
-**Admin**: The first User created on a fresh install. The Admin can create Users, reset their passwords and delete them.
+**Admin**: A User who manages other Users and the Icon library. The first User created on a fresh install is an Admin, and any Admin can make another User an Admin or an ordinary User. There is always at least one Admin.
 
 **Edit mode**: The state where a User changes a Draft of their Homepage instead of viewing it.
 
